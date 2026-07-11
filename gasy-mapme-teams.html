@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GASY MAPME — Répartiteur d'équipes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0c10;
+    --bg-alt: #0f1319;
+    --panel: #151a22;
+    --panel-2: #1b212b;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14);
+    --fire: #ff6a3d;
+    --fire-dim: rgba(255,106,61,0.15);
+    --teal: #00e6b8;
+    --teal-dim: rgba(0,230,184,0.15);
+    --red: #e63946;
+    --red-dim: rgba(230,57,70,0.15);
+    --text: #f2f2ee;
+    --muted: #8b93a1;
+    --muted-2: #565f6d;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 900px 500px at 15% -5%, rgba(255,106,61,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(0,230,184,0.06), transparent 55%);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+
+  .wrap{ max-width: 980px; margin: 0 auto; }
+
+  /* ---------- HEADER ---------- */
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    gap: 20px; flex-wrap: wrap;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 36px;
+  }
+
+  .brand{ display:flex; align-items:center; gap:16px; }
+
+  .brand-badge{
+    width:54px; height:54px; border-radius: 12px;
+    background: linear-gradient(155deg, var(--fire), #d94a1f);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Orbitron', sans-serif; font-weight:900; font-size:20px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 8px 24px rgba(255,106,61,0.35);
+    flex-shrink: 0;
+  }
+
+  .brand-text h1{
+    font-family:'Orbitron', sans-serif; font-weight:800; font-size: clamp(22px, 4vw, 30px);
+    letter-spacing: 1.5px; line-height:1;
+  }
+  .brand-text p{
+    font-family:'Rajdhani', sans-serif; font-weight:600; color: var(--muted);
+    letter-spacing: 3px; font-size: 12px; margin-top:6px; text-transform:uppercase;
+  }
+
+  .lvl-pill{
+    font-family:'Rajdhani', sans-serif; font-weight:700; letter-spacing:1px;
+    background: var(--fire-dim); color: var(--fire);
+    border: 1px solid rgba(255,106,61,0.4);
+    padding: 8px 16px; border-radius: 999px; font-size: 14px;
+    display:flex; align-items:center; gap:8px; white-space:nowrap;
+  }
+  .lvl-pill b{ font-family:'Orbitron', sans-serif; font-size:15px; }
+
+  /* ---------- SECTION SHELL ---------- */
+  .section{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 28px;
+    margin-bottom: 22px;
+  }
+
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+    margin-bottom: 18px; flex-wrap:wrap;
+  }
+  .section-head h2{
+    font-family:'Rajdhani', sans-serif; font-weight:700; font-size: 15px;
+    letter-spacing: 2.5px; text-transform: uppercase; color: var(--text);
+  }
+  .section-head h2 span{ color: var(--fire); }
+  .section-sub{ font-size: 13px; color: var(--muted); }
+
+  /* ---------- MODE TOGGLE ---------- */
+  .mode-toggle{
+    display:grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .mode-btn{
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    text-align:left;
+    color: var(--text);
+    transition: all .15s ease;
+    font-family: 'Inter', sans-serif;
+  }
+  .mode-btn:hover{ border-color: var(--border-strong); }
+  .mode-btn .m-title{
+    font-family:'Orbitron', sans-serif; font-weight:700; font-size:15px; letter-spacing:1px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .mode-btn .m-desc{ font-size:12.5px; color: var(--muted); margin-top:6px; }
+  .mode-btn.active[data-mode="duo"]{
+    border-color: var(--teal); background: linear-gradient(160deg, var(--teal-dim), var(--panel-2));
+    box-shadow: 0 0 0 1px rgba(0,230,184,0.25);
+  }
+  .mode-btn.active[data-mode="squad"]{
+    border-color: var(--fire); background: linear-gradient(160deg, var(--fire-dim), var(--panel-2));
+    box-shadow: 0 0 0 1px rgba(255,106,61,0.3);
+  }
+  .mode-btn.active[data-mode="duo"] .m-title{ color: var(--teal); }
+  .mode-btn.active[data-mode="squad"] .m-title{ color: var(--fire); }
+  .tag-size{
+    font-family:'Rajdhani', sans-serif; font-size:11px; font-weight:700;
+    color: var(--muted-2); border:1px solid var(--border); padding:2px 8px; border-radius:6px;
+  }
+
+  /* ---------- PLAYER INPUT ---------- */
+  .input-row{ display:flex; gap: 10px; margin-bottom: 16px; }
+  .input-row input{
+    flex:1; background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 13px 16px; color: var(--text);
+    font-family:'Inter', sans-serif; font-size: 14.5px; outline:none;
+    transition: border-color .15s ease;
+  }
+  .input-row input:focus{ border-color: var(--fire); }
+  .input-row input::placeholder{ color: var(--muted-2); }
+
+  .btn{
+    font-family:'Rajdhani', sans-serif; font-weight:700; letter-spacing: 1px;
+    border-radius: 10px; padding: 13px 22px; border:none; cursor:pointer;
+    font-size: 14.5px; text-transform: uppercase; white-space:nowrap;
+    transition: transform .1s ease, box-shadow .15s ease, opacity .15s ease;
+  }
+  .btn:active{ transform: scale(0.97); }
+  .btn-add{ background: var(--panel-2); border: 1px solid var(--border-strong); color: var(--text); }
+  .btn-add:hover{ border-color: var(--fire); color: var(--fire); }
+
+  .btn-clear{
+    background:transparent; color: var(--muted); border:1px solid var(--border);
+    font-size:12.5px; padding: 8px 14px;
+  }
+  .btn-clear:hover{ color: var(--red); border-color: rgba(230,57,70,0.4); }
+
+  .roster-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .roster-count{ font-family:'Rajdhani', sans-serif; font-weight:700; font-size:13px; color: var(--muted); letter-spacing: 0.5px; }
+  .roster-count b{ color: var(--text); font-size:15px; }
+
+  .chips{
+    display:flex; flex-wrap:wrap; gap:9px; min-height: 40px;
+  }
+  .chip{
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 999px; padding: 7px 8px 7px 14px;
+    display:flex; align-items:center; gap: 8px;
+    font-size: 13.5px; font-weight:500;
+    animation: pop .18s ease;
+  }
+  @keyframes pop{ from{ transform: scale(0.85); opacity:0; } to{ transform: scale(1); opacity:1; } }
+  .chip button{
+    background: rgba(255,255,255,0.06); border:none; color: var(--muted);
+    width:20px; height:20px; border-radius:50%; cursor:pointer; font-size:13px;
+    display:flex; align-items:center; justify-content:center; line-height:1;
+  }
+  .chip button:hover{ background: var(--red-dim); color: var(--red); }
+  .empty-note{ color: var(--muted-2); font-size: 13px; font-style: italic; padding: 8px 2px;}
+
+  /* ---------- GENERATE CTA ---------- */
+  .generate-wrap{ display:flex; flex-direction:column; align-items:center; gap:12px; margin: 8px 0 6px; }
+  .btn-generate{
+    background: linear-gradient(120deg, var(--fire), #ff8c5a);
+    color: #0a0c10; font-family:'Orbitron', sans-serif; font-weight:800;
+    padding: 17px 46px; border-radius: 12px; border:none; cursor:pointer;
+    font-size: 15px; letter-spacing: 1.5px; text-transform:uppercase;
+    box-shadow: 0 10px 30px rgba(255,106,61,0.30);
+    transition: transform .12s ease, box-shadow .15s ease, opacity .2s ease;
+  }
+  .btn-generate:hover{ box-shadow: 0 12px 34px rgba(255,106,61,0.42); }
+  .btn-generate:disabled{ opacity: .35; cursor:not-allowed; box-shadow:none; }
+  .generate-hint{ font-size: 12.5px; color: var(--muted-2); }
+
+  /* ---------- RULE NOTICE ---------- */
+  .rule-banner{
+    display:none;
+    background: var(--teal-dim); border: 1px solid rgba(0,230,184,0.35);
+    border-radius: 12px; padding: 14px 18px; margin-bottom: 22px;
+    font-size: 13.5px; color: #c9fff2; line-height:1.5;
+  }
+  .rule-banner.show{ display:flex; gap:12px; align-items:flex-start; }
+  .rule-banner .ic{ font-size:18px; flex-shrink:0; }
+  .rule-banner b{ color: var(--teal); }
+
+  /* ---------- TEAMS RESULT ---------- */
+  #results{ display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+
+  .team-card{
+    position:relative; overflow:hidden;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 20px 18px;
+    animation: deal .35s cubic-bezier(.2,.8,.3,1) both;
+  }
+  @keyframes deal{
+    from{ opacity:0; transform: translateY(16px) scale(0.96); }
+    to{ opacity:1; transform: translateY(0) scale(1); }
+  }
+  .team-card .bignum{
+    position:absolute; right:-6px; top:-18px;
+    font-family:'Orbitron', sans-serif; font-weight:900; font-size:76px;
+    color: rgba(255,255,255,0.035); line-height:1; pointer-events:none;
+  }
+  .team-card.renfort{ border-color: rgba(0,230,184,0.35); }
+  .team-card.incomplete{ border-color: rgba(230,57,70,0.35); }
+
+  .team-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .team-name{
+    font-family:'Rajdhani', sans-serif; font-weight:700; font-size:14px;
+    letter-spacing: 2px; color: var(--fire); text-transform:uppercase;
+  }
+  .team-badge{
+    font-family:'Rajdhani', sans-serif; font-weight:700; font-size: 10.5px;
+    padding: 3px 9px; border-radius: 6px; letter-spacing: 0.5px;
+  }
+  .team-badge.renfort{ background: var(--teal-dim); color: var(--teal); border:1px solid rgba(0,230,184,0.35); }
+  .team-badge.incomplete{ background: var(--red-dim); color: var(--red); border:1px solid rgba(230,57,70,0.35); }
+
+  .member-list{ display:flex; flex-direction:column; gap:8px; }
+  .member{
+    display:flex; align-items:center; gap:10px;
+    background: rgba(255,255,255,0.025); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 12px; font-size: 14px; font-weight:500;
+  }
+  .member .dot{ width:6px; height:6px; border-radius:50%; background: var(--fire); flex-shrink:0; }
+  .member.slot-empty{
+    border-style: dashed; color: var(--muted-2); font-style: italic; font-weight:400;
+  }
+  .member.slot-empty .dot{ background: var(--muted-2); }
+
+  .team-footnote{
+    margin-top: 12px; font-size: 11.5px; color: var(--muted); line-height:1.4;
+  }
+
+  /* ---------- FOOTER ---------- */
+  .rules-box{
+    font-size: 13px; color: var(--muted); line-height: 1.7;
+  }
+  .rules-box b{ color: var(--text); }
+
+  footer{
+    text-align:center; color: var(--muted-2); font-size: 12px; margin-top: 40px;
+    letter-spacing: 0.5px;
+  }
+  footer span{ color: var(--fire); }
+
+  @media (max-width: 560px){
+    .section{ padding: 20px 18px; }
+    .input-row{ flex-direction:column; }
+    .btn-add{ width:100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-badge">GM</div>
+      <div class="brand-text">
+        <h1>GASY MAPME</h1>
+        <p>Répartiteur d'équipes · BR Room</p>
+      </div>
+    </div>
+    <div class="lvl-pill">🔥 Guilde <b>NIVEAU 7</b></div>
+  </header>
+
+  <!-- MODE -->
+  <div class="section">
+    <div class="section-head">
+      <h2>01 · <span>Mode de room</span></h2>
+      <div class="section-sub">Choisis la taille des équipes</div>
+    </div>
+    <div class="mode-toggle">
+      <button class="mode-btn active" data-mode="duo" onclick="setMode('duo')">
+        <div class="m-title">DUO <span class="tag-size">2 / équipe</span></div>
+        <div class="m-desc">Room à deux — idéal pour les entraînements rapides.</div>
+      </button>
+      <button class="mode-btn" data-mode="squad" onclick="setMode('squad')">
+        <div class="m-title">SQUAD <span class="tag-size">4 / équipe</span></div>
+        <div class="m-desc">Room classique BR à quatre — format tournoi de guilde.</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ROSTER -->
+  <div class="section">
+    <div class="section-head">
+      <h2>02 · <span>Liste des joueurs</span></h2>
+      <div class="section-sub">Ajoute chaque membre présent</div>
+    </div>
+    <div class="input-row">
+      <input id="playerInput" type="text" placeholder="Pseudo du joueur… (ex: Rakoto_FF)" maxlength="24">
+      <button class="btn btn-add" onclick="addPlayer()">+ Ajouter</button>
+    </div>
+    <div class="roster-head">
+      <div class="roster-count">Joueurs en salle : <b id="countNum">0</b></div>
+      <button class="btn btn-clear" onclick="clearAll()">Tout effacer</button>
+    </div>
+    <div class="chips" id="chips">
+      <div class="empty-note" id="emptyNote">Aucun joueur ajouté pour l'instant. Tape un pseudo ci-dessus 👆</div>
+    </div>
+  </div>
+
+  <!-- GENERATE -->
+  <div class="generate-wrap">
+    <button class="btn-generate" id="genBtn" onclick="generateTeams()" disabled>⚡ Générer les équipes</button>
+    <div class="generate-hint" id="genHint">Ajoute au moins 2 joueurs pour lancer le tirage</div>
+  </div>
+
+  <!-- RULE BANNER (dynamic) -->
+  <div class="rule-banner" id="ruleBanner">
+    <div class="ic">ℹ️</div>
+    <div id="ruleText"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results"></div>
+
+  <!-- RULES INFO -->
+  <div class="section" style="margin-top:26px;">
+    <div class="section-head">
+      <h2>03 · <span>Règle en cas de nombre incomplet</span></h2>
+    </div>
+    <div class="rules-box">
+      <b>Duo (2/équipe) :</b> si un joueur reste seul, il forme une <b>équipe bonus</b> à lui seul, en attente d'un coéquipier.<br><br>
+      <b>Squad (4/équipe) :</b> les joueurs restants (1, 2 ou 3) forment toujours une <b>équipe bonus</b> à part — jamais ajoutés dans les équipes déjà complètes. Avant le lancement de la room, complète cette équipe bonus avec un remplaçant, un membre spectateur, ou un joueur qui tourne depuis une autre équipe.
+    </div>
+  </div>
+
+  <footer>Fait avec <span>♦</span> pour la guilde GASY MAPME — que les meilleurs gagnent le poulet 🍗</footer>
+
+</div>
+
+<script>
+  let players = [];
+  let mode = 'duo';
+
+  function setMode(m){
+    mode = m;
+    document.querySelectorAll('.mode-btn').forEach(b=>{
+      b.classList.toggle('active', b.dataset.mode === m);
+    });
+    updateGenerateState();
+  }
+
+  function addPlayer(){
+    const input = document.getElementById('playerInput');
+    const name = input.value.trim();
+    if(!name) return;
+    if(players.some(p => p.toLowerCase() === name.toLowerCase())){
+      input.value = '';
+      input.focus();
+      return;
+    }
+    players.push(name);
+    input.value = '';
+    input.focus();
+    renderChips();
+    updateGenerateState();
+  }
+
+  document.getElementById('playerInput').addEventListener('keydown', e=>{
+    if(e.key === 'Enter') addPlayer();
+  });
+
+  function removePlayer(i){
+    players.splice(i,1);
+    renderChips();
+    updateGenerateState();
+  }
+
+  function clearAll(){
+    players = [];
+    renderChips();
+    updateGenerateState();
+    document.getElementById('results').innerHTML = '';
+    document.getElementById('ruleBanner').classList.remove('show');
+  }
+
+  function renderChips(){
+    const wrap = document.getElementById('chips');
+    document.getElementById('countNum').textContent = players.length;
+    if(players.length === 0){
+      wrap.innerHTML = '<div class="empty-note" id="emptyNote">Aucun joueur ajouté pour l\'instant. Tape un pseudo ci-dessus 👆</div>';
+      return;
+    }
+    wrap.innerHTML = players.map((p,i)=>`
+      <div class="chip">${escapeHtml(p)}<button onclick="removePlayer(${i})">✕</button></div>
+    `).join('');
+  }
+
+  function updateGenerateState(){
+    const btn = document.getElementById('genBtn');
+    const hint = document.getElementById('genHint');
+    const min = 2;
+    if(players.length >= min){
+      btn.disabled = false;
+      hint.textContent = `${players.length} joueur${players.length>1?'s':''} prêt${players.length>1?'s':''} pour le tirage`;
+    } else {
+      btn.disabled = true;
+      hint.textContent = 'Ajoute au moins 2 joueurs pour lancer le tirage';
+    }
+  }
+
+  function shuffle(arr){
+    const a = [...arr];
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i+1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function escapeHtml(str){
+    return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function generateTeams(){
+    const teamSize = mode === 'duo' ? 2 : 4;
+    const shuffled = shuffle(players);
+    const numFull = Math.floor(shuffled.length / teamSize);
+    const remainder = shuffled.length % teamSize;
+
+    let teams = [];
+    for(let i=0; i<numFull; i++){
+      teams.push({ members: shuffled.slice(i*teamSize, i*teamSize + teamSize), tag: null });
+    }
+
+    const leftovers = shuffled.slice(numFull * teamSize);
+    let bannerMsg = '';
+
+    if(leftovers.length > 0){
+      // les joueurs en surplus forment toujours leur propre équipe bonus
+      const missing = teamSize - leftovers.length;
+      teams.push({ members: leftovers, tag: 'incomplete', missing });
+      if(leftovers.length === 1){
+        bannerMsg = `<b>Règle appliquée :</b> 1 joueur en surplus (${escapeHtml(leftovers[0])}) forme une <b>équipe bonus</b> à lui seul. Il lui manque ${missing} coéquipier${missing>1?'s':''} pour compléter — invite un remplaçant ou fais tourner un membre d'une autre équipe.`;
+      } else {
+        bannerMsg = `<b>Règle appliquée :</b> ${leftovers.length} joueurs en surplus (${leftovers.map(escapeHtml).join(', ')}) forment une <b>équipe bonus</b> à part entière.${missing > 0 ? ` Il ${missing>1?'leur manque':'leur manque'} ${missing} joueur${missing>1?'s':''} pour être au complet — invite un remplaçant ou fais tourner un membre d'une autre équipe.` : ' Elle est déjà complète.'}`;
+      }
+    } else {
+      bannerMsg = `<b>Répartition parfaite :</b> tous les joueurs sont placés, aucune équipe incomplète.`;
+    }
+
+    document.getElementById('ruleText').innerHTML = bannerMsg;
+    document.getElementById('ruleBanner').classList.add('show');
+
+    renderResults(teams, teamSize);
+  }
+
+  function renderResults(teams, teamSize){
+    const wrap = document.getElementById('results');
+    const label = mode === 'duo' ? 'DUO' : 'SQUAD';
+
+    wrap.innerHTML = teams.map((team, i) => {
+      const num = String(i+1).padStart(2,'0');
+      const cardClass = team.tag === 'renfort' ? 'renfort' : team.tag === 'incomplete' ? 'incomplete' : '';
+      const badge = team.tag === 'renfort'
+        ? `<span class="team-badge renfort">RENFORT</span>`
+        : team.tag === 'incomplete'
+          ? `<span class="team-badge incomplete">INCOMPLÈTE</span>`
+          : '';
+
+      let memberRows = team.members.map(m => `
+        <div class="member"><span class="dot"></span>${escapeHtml(m)}</div>
+      `).join('');
+
+      let footnote = '';
+      if(team.tag === 'incomplete'){
+        for(let e=0; e<team.missing; e++){
+          memberRows += `<div class="member slot-empty"><span class="dot"></span>Emplacement libre</div>`;
+        }
+        footnote = `<div class="team-footnote">Complète cette équipe avant de lancer la room.</div>`;
+      } else if(team.tag === 'renfort'){
+        footnote = `<div class="team-footnote">Équipe renforcée pour équilibrer l'effectif total.</div>`;
+      }
+
+      return `
+        <div class="team-card ${cardClass}">
+          <div class="bignum">${num}</div>
+          <div class="team-top">
+            <div class="team-name">${label} · ÉQUIPE ${num}</div>
+            ${badge}
+          </div>
+          <div class="member-list">${memberRows}</div>
+          ${footnote}
+        </div>
+      `;
+    }).join('');
+  }
+</script>
+
+</body>
+</html>
